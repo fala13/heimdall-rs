@@ -22,7 +22,7 @@ use tokio_retry::{strategy::ExponentialBackoff, Retry};
 /// // assert_eq!(chain_id, 1);
 /// ```
 pub async fn chain_id(rpc_url: &str) -> Result<u64> {
-    Retry::spawn(ExponentialBackoff::from_millis(50).take(2), || async {
+    Retry::start(ExponentialBackoff::from_millis(50).take(2), || async {
         with_cache(
             &format!("chain_id.{}", &rpc_url.replace('/', "").replace(['.', ':'], "-")),
             || async {
@@ -43,7 +43,7 @@ pub async fn chain_id(rpc_url: &str) -> Result<u64> {
 /// // assert!(block_number > 0);
 /// ```
 pub async fn latest_block_number(rpc_url: &str) -> Result<u128> {
-    Retry::spawn(ExponentialBackoff::from_millis(50).take(2), || async {
+    Retry::start(ExponentialBackoff::from_millis(50).take(2), || async {
         let provider = MultiTransportProvider::connect(rpc_url).await?;
         provider.get_block_number().await.map(|n| n as u128)
     })
@@ -64,7 +64,7 @@ pub async fn get_code(contract_address: Address, rpc_url: &str) -> Result<Vec<u8
         bail!("cannot get_code, rpc_url is empty");
     }
 
-    Retry::spawn(ExponentialBackoff::from_millis(50).take(2), || async {
+    Retry::start(ExponentialBackoff::from_millis(50).take(2), || async {
         let chain_id = chain_id(rpc_url).await.unwrap_or(1);
         with_cache(&format!("contract.{}.{}", &chain_id, &contract_address), || async {
             let provider = MultiTransportProvider::connect(rpc_url).await?;
@@ -86,7 +86,7 @@ pub async fn get_code(contract_address: Address, rpc_url: &str) -> Result<Vec<u8
 ///
 /// Note: [`Transaction`] is un-cacheable
 pub async fn get_transaction(transaction_hash: TxHash, rpc_url: &str) -> Result<Transaction> {
-    Retry::spawn(ExponentialBackoff::from_millis(50).take(2), || async {
+    Retry::start(ExponentialBackoff::from_millis(50).take(2), || async {
         let provider = MultiTransportProvider::connect(rpc_url).await?;
         provider
             .get_transaction_by_hash(transaction_hash)
@@ -107,7 +107,7 @@ pub async fn get_transaction(transaction_hash: TxHash, rpc_url: &str) -> Result<
 ///
 /// Note: [`TraceResults`] is un-cacheable
 pub async fn get_trace(transaction_hash: &str, rpc_url: &str) -> Result<TraceResults> {
-    Retry::spawn(ExponentialBackoff::from_millis(50).take(2), || async {
+    Retry::start(ExponentialBackoff::from_millis(50).take(2), || async {
         let provider = MultiTransportProvider::connect(rpc_url).await?;
         provider
             .trace_replay_transaction(
@@ -130,7 +130,7 @@ pub async fn get_trace(transaction_hash: &str, rpc_url: &str) -> Result<TraceRes
 ///
 /// Note: [`Log`] is un-cacheable
 pub async fn get_block_logs(block_number: u64, rpc_url: &str) -> Result<Vec<Log>> {
-    Retry::spawn(ExponentialBackoff::from_millis(50).take(2), || async {
+    Retry::start(ExponentialBackoff::from_millis(50).take(2), || async {
         let provider = MultiTransportProvider::connect(rpc_url).await?;
         provider
             .get_logs(&Filter {
@@ -165,7 +165,7 @@ pub async fn get_block_state_diff(
     block_number: u64,
     rpc_url: &str,
 ) -> Result<Vec<TraceResultsWithTransactionHash>> {
-    Retry::spawn(ExponentialBackoff::from_millis(50).take(2), || async {
+    Retry::start(ExponentialBackoff::from_millis(50).take(2), || async {
         let provider = MultiTransportProvider::connect(rpc_url).await?;
         provider.trace_replay_block_transactions(block_number, &[TraceType::StateDiff]).await
     })

@@ -157,7 +157,7 @@ pub async fn decompile_impl(mut args: DecompilerArgs, address: &str) -> Result<D
 
     // perform versioning and compiler heuristics
     let (compiler, _version) = detect_compiler(&contract_bytecode);
-    if compiler == heimdall_common::ether::compiler::Compiler::Proxy {
+    if args.resolve_proxy && compiler == heimdall_common::ether::compiler::Compiler::Proxy {
         let impl_addr = get_proxy(&args.rpc_url, address, &encode_hex(&contract_bytecode)).await;
         if let Some(impl_addr) = impl_addr {
             args.target = format!("{:#020x}",impl_addr);

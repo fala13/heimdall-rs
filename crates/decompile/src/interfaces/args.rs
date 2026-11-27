@@ -79,6 +79,12 @@ pub struct DecompilerArgs {
     /// will be treated as unknown. Defaults to 'latest'.
     #[clap(long, short = 'f', default_value = "latest")]
     pub hardfork: HardFork,
+
+    /// When a minimal proxy is detected, resolve its implementation and fetch that
+    /// bytecode. Pass `--resolve-proxy false` when the caller already supplied the
+    /// bytecode to decompile.
+    #[clap(long = "resolve-proxy", default_value_t = true, action = clap::ArgAction::Set)]
+    pub resolve_proxy: bool,
 }
 
 impl DecompilerArgs {
@@ -164,6 +170,7 @@ impl DecompilerArgsBuilder {
             model: Some(String::new()),
             etherscan_api_key: Some(String::new()),
             hardfork: Some(HardFork::Latest),
+            resolve_proxy: Some(true),
         }
     }
 }
