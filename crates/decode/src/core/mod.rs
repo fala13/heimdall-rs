@@ -290,7 +290,7 @@ pub(crate) fn decode_calldata(
                 debug!("Detected multicall pattern");
                 match decode_multicall(input, &args) {
                     Ok(results) => {
-                        info!("Successfully decoded {} multicall items", results.len());
+                        debug!("Successfully decoded {} multicall items", results.len());
                         multicall_decoded = Some(results);
                         break;
                     }
